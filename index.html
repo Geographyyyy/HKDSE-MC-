@@ -229,6 +229,23 @@
           <!-- Optional (1)(2)(3) Statements -->
           <ul id="front-statements" class="hidden space-y-2 pl-1 text-base sm:text-lg text-[#2C3532]"></ul>
 
+          <!-- Optional Diagram / Chart Clue (Right-aligned toggle button between question and options) -->
+          <div id="front-clue-wrap" class="hidden space-y-2">
+            <div class="flex justify-end">
+              <button type="button" id="btn-toggle-front-clue" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#EEF4F5] hover:bg-[#E1ECEE] active:scale-[0.98] text-[#285A4B] border border-[#C3D8D2] text-sm font-semibold shadow-sm transition">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+                <span id="btn-toggle-front-clue-label">查看圖表線索</span>
+              </button>
+            </div>
+            <div id="front-clue-box" class="hidden rounded-xl bg-[#EEF4F5] border border-[#CADCE0] p-3.5 space-y-1">
+              <div class="flex items-center gap-1.5 text-sm font-bold text-[#285A4B]">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+                <span>圖表／資料線索</span>
+              </div>
+              <p id="front-clue-text" class="text-base sm:text-[17px] text-[#23383B] leading-relaxed"></p>
+            </div>
+          </div>
+
           <!-- Interactive A/B/C/D Options -->
           <div id="front-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
 
@@ -259,15 +276,6 @@
               </div>
               <p id="back-ans-summary" class="text-base sm:text-lg text-[#2C3532] leading-relaxed font-medium"></p>
             </div>
-          </div>
-
-          <!-- Visual Clue (if question has one) -->
-          <div id="back-clue-box" class="hidden rounded-xl bg-[#EEF4F5] border border-[#CADCE0] p-3.5 space-y-1">
-            <div class="flex items-center gap-1.5 text-sm font-bold text-sky-800">
-              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-              <span>圖表／資料線索</span>
-            </div>
-            <p id="back-clue-text" class="text-sm sm:text-base text-sky-950 leading-relaxed"></p>
           </div>
 
           <!-- Option-by-option Breakdown -->
@@ -729,25 +737,13 @@
       } else if (card.needs_fig) {
         figBox.classList.remove("hidden");
         figBox.innerHTML = `
-          <div class="rounded-xl border border-sky-200 bg-sky-50/70 p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-1.5 text-xs font-semibold text-sky-900">
-                <i data-lucide="image" class="w-4 h-4 text-sky-600"></i>
-                <span>本題附有原卷圖片（可對照 ${card.year} 年實體試卷／PDF）</span>
-              </div>
-              ${card.clue ? `<button type="button" id="btn-toggle-clue" class="text-xs font-semibold text-sky-700 hover:text-sky-900 underline underline-offset-2">${state.clueExpanded ? "隱藏原圖線索" : "展開原圖線索提示"}</button>` : ""}
+          <div class="rounded-xl border border-[#CADCE0] bg-[#EEF4F5]/75 p-3">
+            <div class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#284A52]">
+              <i data-lucide="image" class="w-4 h-4 text-[#3A7D6C] shrink-0"></i>
+              <span>本題附有原卷圖片（可對照 ${card.year} 年實體試卷／PDF，或按下方「查看圖表線索」）</span>
             </div>
-            ${card.clue && state.clueExpanded ? `<p class="text-xs sm:text-sm text-sky-950 bg-white/80 rounded-lg p-2.5 border border-sky-200/80 leading-relaxed">${escapeHtml(card.clue)}</p>` : ""}
           </div>
         `;
-        const toggleBtn = document.getElementById("btn-toggle-clue");
-        if (toggleBtn) {
-          toggleBtn.addEventListener("click", () => {
-            state.clueExpanded = !state.clueExpanded;
-            renderFront(card);
-            if (window.lucide) lucide.createIcons();
-          });
-        }
       } else {
         figBox.classList.add("hidden");
         figBox.innerHTML = "";
@@ -779,6 +775,26 @@
       } else {
         stmtEl.classList.add("hidden");
         stmtEl.innerHTML = "";
+      }
+
+      // Front Diagram / Chart Clue (right-aligned toggle button between question and options)
+      const clueWrap = document.getElementById("front-clue-wrap");
+      const clueBox = document.getElementById("front-clue-box");
+      const clueText = document.getElementById("front-clue-text");
+      const clueBtnLabel = document.getElementById("btn-toggle-front-clue-label");
+      if (card.clue) {
+        clueWrap.classList.remove("hidden");
+        clueText.textContent = card.clue;
+        if (state.clueExpanded) {
+          clueBox.classList.remove("hidden");
+          clueBtnLabel.textContent = "隱藏圖表線索";
+        } else {
+          clueBox.classList.add("hidden");
+          clueBtnLabel.textContent = "查看圖表線索";
+        }
+      } else {
+        clueWrap.classList.add("hidden");
+        clueBox.classList.add("hidden");
       }
 
       // Options A-D
@@ -843,14 +859,6 @@
       document.getElementById("back-ans-letter").textContent = card.answer;
       document.getElementById("back-rate-pill").textContent = `官方答對率 ${card.correct_rate}`;
       document.getElementById("back-ans-summary").textContent = card.ans_summary;
-
-      const clueBox = document.getElementById("back-clue-box");
-      if (card.clue) {
-        clueBox.classList.remove("hidden");
-        document.getElementById("back-clue-text").textContent = card.clue;
-      } else {
-        clueBox.classList.add("hidden");
-      }
 
       const optList = document.getElementById("back-options-list");
       const optBox = document.getElementById("back-options-box");
@@ -1039,7 +1047,18 @@
     document.getElementById("btn-prev").addEventListener("click", () => goCard(-1));
     document.getElementById("btn-next").addEventListener("click", () => goCard(1));
     document.getElementById("btn-flip").addEventListener("click", toggleFlip);
-    document.getElementById("btn-flip-from-feedback").addEventListener("click", () => {
+    document.getElementById("btn-toggle-front-clue").addEventListener("click", () => {
+        state.clueExpanded = !state.clueExpanded;
+        const card = state.deck[state.currentIndex];
+        if (card) {
+          const clueBox = document.getElementById("front-clue-box");
+          const clueBtnLabel = document.getElementById("btn-toggle-front-clue-label");
+          clueBox.classList.toggle("hidden", !state.clueExpanded);
+          clueBtnLabel.textContent = state.clueExpanded ? "隱藏圖表線索" : "查看圖表線索";
+        }
+      });
+
+      document.getElementById("btn-flip-from-feedback").addEventListener("click", () => {
       state.isFlipped = true;
       renderCard();
     });
