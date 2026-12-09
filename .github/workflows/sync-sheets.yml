@@ -1,0 +1,31 @@
+name: 一鍵同步 Google Sheet 題庫
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 20 * * 0'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 下載現有專案檔案
+        uses: actions/checkout@v4
+
+      - name: 設定 Python 環境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 從 Google Sheet 同步並更新 data/*.json
+        run: python3 scripts/sync_from_sheet.py
+
+      - name: 如有改動則自動提交並更新網頁
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git diff --staged --quiet || (git commit -m "chore: 同步最新 Google Sheet MC 題庫" && git push)
