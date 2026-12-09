@@ -1,4 +1,4 @@
 {
-  "google_sheet_csv_url": "PASTE_YOUR_PUBLISHED_GOOGLE_SHEET_CSV_URL_HERE",
+  "google_sheet_csv_url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRvnOKU97uLHkMaR6fGNuRXKNmLV7NHL_eLqqFPdg0v2TlTRZDbZKVtPm_pmfWM4b1RFXcLfgLKO8El/pub?gid=0&single=true&output=csv",
   "note": "在 Google Sheet 點選「檔案 → 共用 → 發佈到網路」，選擇「MC題庫」工作表及「逗號分隔值 (.csv)」，複製連結貼到上方 google_sheet_csv_url 即可。"
 }
