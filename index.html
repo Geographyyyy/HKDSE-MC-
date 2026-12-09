@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKDSE 地理科｜歷屆 MC 互動閃卡</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      font-family: "Inter", "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background: #F2F0E9;
+      color: #262E2B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card-enter {
+      animation: cardFlipIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes cardFlipIn {
+      0% { opacity: 0.35; transform: perspective(900px) rotateY(8deg) scale(0.985); }
+      100% { opacity: 1; transform: perspective(900px) rotateY(0deg) scale(1); }
+    }
+    .exam-table th, .exam-table td {
+      border: 1px solid #D8D4C8;
+      padding: 0.5rem 0.75rem;
+      text-align: center;
+    }
+    .exam-table th {
+      background: #ECE9DF;
+      font-weight: 600;
+      color: #2B3632;
+    }
+    .exam-table tr:nth-child(even) td {
+      background: #F7F5EE;
+    }
+    .pill-scroll::-webkit-scrollbar {
+      height: 4px;
+    }
+    .pill-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-[#293B36] text-[#F5F3EC] shadow-sm sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-[#488B78] flex items-center justify-center shrink-0 shadow-inner">
+          <i data-lucide="layers" class="w-4 h-4 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">HKDSE 地理科｜歷屆 MC 互動閃卡</h1>
+            <span id="header-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#488B78]/25 text-[#CFE8DF] border border-[#6BA897]/40 shrink-0">載入中…</span>
+          </div>
+          <p class="text-[11px] text-[#B8C7C1] truncate">按課題分類溫習・附原卷圖片及考評局易錯點</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-catalog" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#354B45] hover:bg-[#3F5952] text-[#F2F0E9] text-xs font-medium border border-[#49635C] transition">
+          <i data-lucide="grid-2x2" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">題目目錄</span>
+        </button>
+        <button id="btn-reset-open" type="button" title="重設溫習進度" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#354B45] hover:bg-[#6E3B36] text-[#D7E0DC] hover:text-[#FCE7E4] text-xs font-medium border border-[#49635C] transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">重設</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Compact Progress Bar Strip -->
+    <div class="bg-[#324640] border-t border-[#405750]">
+      <div class="max-w-4xl mx-auto px-4 py-1.5 flex items-center justify-between gap-4 text-xs">
+        <div class="flex items-center gap-3 sm:gap-5 flex-wrap">
+          <span class="flex items-center gap-1.5 text-emerald-300 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            已掌握 <strong id="stat-mastered" class="text-white">0</strong>
+          </span>
+          <span class="flex items-center gap-1.5 text-rose-300 font-medium">
+            <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+            錯題待重溫 <strong id="stat-wrong" class="text-white">0</strong>
+          </span>
+          <span class="flex items-center gap-1.5 text-slate-300">
+            未作答 <strong id="stat-unseen" class="text-white">48</strong>
+          </span>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 w-36">
+          <div class="flex-1 h-2 bg-[#23332E] rounded-full overflow-hidden flex">
+            <div id="bar-mastered" class="bg-emerald-400 h-full transition-all duration-300" style="width:0%"></div>
+            <div id="bar-wrong" class="bg-rose-400 h-full transition-all duration-300" style="width:0%"></div>
+          </div>
+          <span id="stat-pct" class="text-[11px] text-slate-300 font-mono w-8 text-right">0%</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col gap-3">
+
+    <!-- Collapsible Filter & Controls Panel -->
+    <section id="filter-panel" class="bg-[#FCFBF7] rounded-2xl border border-[#DFDCD2] shadow-sm overflow-hidden transition-all">
+      <!-- Always-visible Slim Toggle Header -->
+      <div id="filter-header-bar" class="px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2 cursor-pointer select-none hover:bg-[#F5F2E9] transition">
+        <div class="flex items-center gap-2 min-w-0 flex-wrap">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 shrink-0">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-[#3A7D6C]"></i>
+            <span>課題與篩選設定</span>
+          </span>
+          <span id="filter-summary-text" class="text-[11px] font-medium text-[#52605B] bg-[#EFECE3] px-2.5 py-0.5 rounded-full truncate">C1 機會與風險・全部年份・全部題目</span>
+        </div>
+        <button id="btn-toggle-filter" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#ECE9DF] hover:bg-[#E2DECf] text-[#2F3E39] text-xs font-semibold shrink-0 transition">
+          <span id="toggle-filter-label">收起</span>
+          <i id="toggle-filter-icon" data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <!-- Collapsible Body -->
+      <div id="filter-body" class="px-3.5 sm:px-4 pb-3.5 pt-2 border-t border-[#EAE6DC] space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <!-- Topic Selector -->
+          <div class="sm:col-span-5">
+            <label for="select-topic" class="block text-[11px] font-semibold text-slate-500 mb-1">選擇課題</label>
+            <select id="select-topic" class="w-full text-sm rounded-xl border border-[#D5D1C5] bg-[#F7F5EE] px-3 py-2 text-[#262E2B] focus:outline-none focus:ring-2 focus:ring-[#3A7D6C]/35 focus:border-[#3A7D6C]">
+            </select>
+          </div>
+
+          <!-- Year Selector -->
+          <div class="sm:col-span-4">
+            <label for="select-year" class="block text-[11px] font-semibold text-slate-500 mb-1">按年份篩選</label>
+            <select id="select-year" class="w-full text-sm rounded-xl border border-[#D5D1C5] bg-[#F7F5EE] px-3 py-2 text-[#262E2B] focus:outline-none focus:ring-2 focus:ring-[#3A7D6C]/35 focus:border-[#3A7D6C]">
+              <option value="ALL">全部年份 (2012–2026)</option>
+              <option value="RECENT">近 6 年新制 (2021–2026)</option>
+              <option value="OLDER">早期試題 (2012–2020)</option>
+            </select>
+          </div>
+
+          <!-- Keyword Search -->
+          <div class="sm:col-span-3">
+            <label for="input-search" class="block text-[11px] font-semibold text-slate-500 mb-1">關鍵詞搜尋</label>
+            <div class="relative">
+              <input id="input-search" type="text" placeholder="如：斷層、海嘯、熱點…" class="w-full text-sm rounded-xl border border-[#D5D1C5] bg-[#F7F5EE] pl-8 pr-3 py-2 text-[#262E2B] placeholder:text-[#8E9692] focus:outline-none focus:ring-2 focus:ring-[#3A7D6C]/35 focus:border-[#3A7D6C]" />
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Mode Pills & Shuffle & Collapse -->
+        <div class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-[#EAE6DC]">
+          <div id="mode-pills" class="flex items-center gap-1.5 overflow-x-auto pill-scroll pb-0.5">
+            <button type="button" data-mode="ALL" class="mode-pill px-3 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap">全部題目</button>
+            <button type="button" data-mode="WRONG" class="mode-pill px-3 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap">錯題重溫 (<span id="pill-wrong-count">0</span>)</button>
+            <button type="button" data-mode="HARD" class="mode-pill px-3 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap">高難度伏題 (&lt;55%)</button>
+            <button type="button" data-mode="WITH_IMG" class="mode-pill px-3 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap">附原卷圖片</button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="btn-shuffle" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition">
+              <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+              <span id="shuffle-label">順序排列</span>
+            </button>
+            <button id="btn-done-collapse" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#3A7D6C] hover:bg-[#2F6859] text-[#FAF9F5] transition">
+              <span>套用並收起</span>
+              <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empty State (shown if filter matches 0 cards) -->
+    <section id="empty-state" class="hidden bg-[#FCFBF7] rounded-2xl border border-[#DFDCD2] p-10 text-center space-y-3 shadow-sm">
+      <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+        <i data-lucide="inbox" class="w-6 h-6"></i>
+      </div>
+      <h2 class="text-base font-bold text-slate-800">目前篩選條件下沒有符合的閃卡</h2>
+      <p class="text-sm text-slate-500">你可以切換其他課題、清空搜尋關鍵詞，或返回查看全部題目。</p>
+      <button id="btn-clear-filters" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#3A7D6C] hover:bg-[#2F6859] text-[#FAF9F5] text-sm font-medium transition">
+        顯示全部 48 題
+      </button>
+    </section>
+
+    <!-- Flashcard Stage -->
+    <section id="card-stage" class="flex-1 flex flex-col gap-3">
+      <!-- Card Counter & Quick Flip Bar -->
+      <div class="flex items-center justify-between px-1 text-xs text-slate-500">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold text-slate-700">第 <span id="card-pos">1</span> / <span id="card-total">48</span> 張</span>
+          <span id="card-side-badge" class="px-2 py-0.5 rounded-md font-semibold bg-slate-200 text-slate-700">正面・試題</span>
+        </div>
+        <div class="hidden sm:flex items-center gap-3 text-[11px] text-slate-400">
+          <span>快捷鍵：<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-600">←</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-600">→</kbd> 換題</span>
+          <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-600">Space</kbd> 翻面</span>
+          <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-600">A–D</kbd> 作答</span>
+        </div>
+      </div>
+
+      <!-- Main Flashcard Container -->
+      <article id="flashcard" class="bg-[#FCFBF7] rounded-2xl border border-[#DFDCD2] shadow-sm overflow-hidden transition-all">
+        <!-- Card Top Meta Header -->
+        <div id="card-header" class="px-4 sm:px-6 py-3 bg-[#F4F2EA] border-b border-[#E3DFD4] flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="meta-year-q" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#2E423C] text-[#F5F3EC] text-xs font-bold tracking-wide">2012 卷一 甲部 題 6</span>
+            <span id="meta-topic" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#E8F2EE] text-[#285A4B] border border-[#C5DDD4] text-xs font-semibold">C1 機會與風險</span>
+            <span id="meta-rate" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium">官方答對率 74%</span>
+          </div>
+          <div id="meta-status-badge"></div>
+        </div>
+
+        <!-- FRONT FACE (Question) -->
+        <div id="face-front" class="p-4 sm:p-6 space-y-4">
+          <!-- Embedded Figure or Clue Banner -->
+          <div id="front-figure-box" class="hidden"></div>
+
+          <!-- Question Stem -->
+          <div id="front-stem" class="text-lg sm:text-xl font-semibold text-[#222A27] leading-relaxed whitespace-pre-line"></div>
+
+          <!-- Optional Comparison Table -->
+          <div id="front-table-wrap" class="hidden overflow-x-auto">
+            <table id="front-table" class="exam-table w-full text-sm sm:text-base border-collapse rounded-lg overflow-hidden"></table>
+          </div>
+
+          <!-- Optional (1)(2)(3) Statements -->
+          <ul id="front-statements" class="hidden space-y-2 pl-1 text-base sm:text-lg text-[#2C3532]"></ul>
+
+          <!-- Interactive A/B/C/D Options -->
+          <div id="front-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
+
+          <!-- Immediate Answer Feedback Bar (appears after picking an option) -->
+          <div id="front-feedback" class="hidden rounded-xl p-3.5 border flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-2.5">
+              <span id="front-feedback-icon" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0"></span>
+              <div>
+                <p id="front-feedback-title" class="text-base sm:text-lg font-bold"></p>
+                <p id="front-feedback-sub" class="text-sm opacity-90"></p>
+              </div>
+            </div>
+            <button id="btn-flip-from-feedback" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              查看詳解與易錯點 →
+            </button>
+          </div>
+        </div>
+
+        <!-- BACK FACE (Answer, Explanation & Pitfall) -->
+        <div id="face-back" class="hidden p-4 sm:p-6 space-y-4 bg-[#FCFBF7]">
+          <!-- Official Answer Banner -->
+          <div class="rounded-xl bg-[#ECF5F0] border border-[#C3DEC9] p-4 flex items-start gap-3.5">
+            <div id="back-ans-letter" class="w-12 h-12 rounded-xl bg-[#357A5B] text-[#FAF9F5] text-2xl font-black flex items-center justify-center shrink-0 shadow-sm">B</div>
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-bold uppercase tracking-wider text-emerald-700">考評局官方答案</span>
+                <span id="back-rate-pill" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-white text-emerald-800 border border-emerald-200">答對率 74%</span>
+              </div>
+              <p id="back-ans-summary" class="text-base sm:text-lg text-[#2C3532] leading-relaxed font-medium"></p>
+            </div>
+          </div>
+
+          <!-- Visual Clue (if question has one) -->
+          <div id="back-clue-box" class="hidden rounded-xl bg-[#EEF4F5] border border-[#CADCE0] p-3.5 space-y-1">
+            <div class="flex items-center gap-1.5 text-sm font-bold text-sky-800">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              <span>圖表／資料線索</span>
+            </div>
+            <p id="back-clue-text" class="text-sm sm:text-base text-sky-950 leading-relaxed"></p>
+          </div>
+
+          <!-- Option-by-option Breakdown -->
+          <div id="back-options-box" class="rounded-xl bg-[#F7F5EE] border border-[#E2DFD4] p-4 space-y-2.5">
+            <div class="flex items-center gap-1.5 text-sm font-bold text-slate-700">
+              <i data-lucide="list-checks" class="w-4 h-4 text-[#3A7D6C]"></i>
+              <span>選項速析與排除重點</span>
+            </div>
+            <ul id="back-options-list" class="space-y-2.5 text-base sm:text-[17px] text-slate-700 leading-relaxed"></ul>
+          </div>
+
+          <!-- Common Pitfall Callout -->
+          <div id="back-pitfall-box" class="rounded-xl bg-[#FAF4E4] border border-[#E5D5AE] p-4 space-y-1.5">
+            <div class="flex items-center gap-1.5 text-sm font-bold text-amber-900">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+              <span>常見失分陷阱（易錯點）</span>
+            </div>
+            <p id="back-pitfall-text" class="text-base sm:text-[17px] text-amber-950 leading-relaxed"></p>
+          </div>
+
+          <!-- Self-Assessment Buttons -->
+          <div class="pt-2 border-t border-slate-200 flex items-center justify-between gap-2.5 flex-wrap">
+            <span class="text-xs font-medium text-slate-500">標記這題的溫習狀態：</span>
+            <div class="flex items-center gap-2">
+              <button id="btn-mark-wrong" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition">
+                <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+                <span>加入錯題重溫</span>
+              </button>
+              <button id="btn-mark-mastered" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span>標記已掌握</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Bottom Action Controls -->
+      <div class="grid grid-cols-3 gap-2.5 pt-1">
+        <button id="btn-prev" type="button" class="inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-[#FCFBF7] hover:bg-[#F3F0E6] active:scale-[0.98] text-[#2E3A36] font-semibold text-sm border border-[#DCD8CC] shadow-sm transition disabled:opacity-40 disabled:pointer-events-none">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          <span>上一題</span>
+        </button>
+
+        <button id="btn-flip" type="button" class="inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span id="flip-btn-text">翻面看詳解</span>
+        </button>
+
+        <button id="btn-next" type="button" class="inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-[#FCFBF7] hover:bg-[#F3F0E6] active:scale-[0.98] text-[#2E3A36] font-semibold text-sm border border-[#DCD8CC] shadow-sm transition disabled:opacity-40 disabled:pointer-events-none">
+          <span>下一題</span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Image Lightbox Modal -->
+  <div id="modal-lightbox" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative max-w-4xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-2.5 bg-slate-900 text-white flex items-center justify-between">
+        <span id="lightbox-caption" class="text-xs sm:text-sm font-medium">原卷圖片放大檢視</span>
+        <button id="btn-lightbox-close" type="button" class="p-1 rounded-lg hover:bg-slate-700 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-3 sm:p-4 bg-slate-100 max-h-[82vh] overflow-auto flex items-center justify-center">
+        <img id="lightbox-img" src="" alt="原卷圖片" class="max-w-full h-auto rounded-lg shadow bg-white" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Catalog Modal (Jump to any of the 48 questions) -->
+  <div id="modal-catalog" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-2xl max-h-[85vh] rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">題目總覽目錄（點選即時跳題）</h2>
+          <p class="text-xs text-slate-500">綠色＝已掌握｜紅色＝錯題重溫｜灰色＝未作答｜圖示＝附原卷原圖</p>
+        </div>
+        <button id="btn-catalog-close" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-600 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="catalog-grid" class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white max-w-sm w-full rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">確定重設所有溫習進度？</h3>
+          <p class="text-xs text-slate-500 mt-0.5">這將清除目前的「已掌握」及「錯題重溫」紀錄。</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-reset-cancel" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">取消</button>
+        <button id="btn-reset-confirm" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">確定重設</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg"></div>
+
+  <script>
+    let DATASET = { topics: [], cards: [] };
+    const TOPIC_CACHE = {};
+
+    const STORAGE_KEY = "hkdse_geo_c1_flashcards_v1";
+
+    const state = {
+      topicFilter: "C1",
+      yearFilter: "ALL",
+      modeFilter: "ALL",
+      searchQuery: "",
+      shuffled: false,
+      filterCollapsed: false,
+      deck: [],
+      currentIndex: 0,
+      isFlipped: false,
+      selectedOption: null,
+      clueExpanded: false,
+      progress: {} // { [cardId]: "mastered" | "wrong" }
+    };
+
+    function getCardTopicCode(card) {
+      return card.topic_code || "C1";
+    }
+
+    function getTopicLabel(code) {
+      const found = (DATASET.topics || []).find(t => t.code === code);
+      return found ? found.name : code;
+    }
+
+    function setFilterCollapsed(collapsed) {
+      state.filterCollapsed = collapsed;
+      const body = document.getElementById("filter-body");
+      const lbl = document.getElementById("toggle-filter-label");
+      const icon = document.getElementById("toggle-filter-icon");
+      if (collapsed) {
+        body.classList.add("hidden");
+        lbl.textContent = "展開篩選";
+        icon.setAttribute("data-lucide", "chevron-down");
+      } else {
+        body.classList.remove("hidden");
+        lbl.textContent = "收起";
+        icon.setAttribute("data-lucide", "chevron-up");
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateFilterSummary() {
+      const parts = [];
+      parts.push(state.topicFilter === "ALL" ? "全部課題" : getTopicLabel(state.topicFilter));
+      if (state.yearFilter === "ALL") parts.push("全部年份");
+      else if (state.yearFilter === "RECENT") parts.push("2021–2026");
+      else if (state.yearFilter === "OLDER") parts.push("2012–2020");
+      else parts.push(`${state.yearFilter} 年`);
+
+      const modeMap = { ALL: "全部題目", WRONG: "錯題重溫", HARD: "高難度伏題", WITH_IMG: "附原卷圖片" };
+      parts.push(modeMap[state.modeFilter] || "全部題目");
+      if (state.shuffled) parts.push("隨機洗牌");
+      if (state.searchQuery.trim()) parts.push(`搜尋「${state.searchQuery.trim()}」`);
+
+      document.getElementById("filter-summary-text").textContent = parts.join("・");
+    }
+
+    let toastTimer = null;
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state.progress = parsed;
+          }
+        }
+      } catch (e) {
+        state.progress = {};
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+      } catch (e) {
+        // Ignore storage errors in sandboxed previews
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function populateTopicDropdown() {
+      const topicSelect = document.getElementById("select-topic");
+      const topics = DATASET.topics || [];
+      let html = "";
+      if (topics.length > 1) {
+        const total = topics.reduce((s, t) => s + t.count, 0);
+        html += `<option value="ALL">全部課題（共 ${total} 題）</option>`;
+      }
+      topics.forEach(t => {
+        html += `<option value="${t.code}">${escapeHtml(t.name)}（${t.count} 題）</option>`;
+      });
+      topicSelect.innerHTML = html;
+      if (!state.topicFilter || (state.topicFilter !== "ALL" && !topics.some(t => t.code === state.topicFilter))) {
+        state.topicFilter = topics.length ? topics[0].code : "C1";
+      }
+      topicSelect.value = state.topicFilter;
+    }
+
+    function populateYearDropdown() {
+      const yearSelect = document.getElementById("select-year");
+      yearSelect.innerHTML = `
+        <option value="ALL">全部年份</option>
+        <option value="RECENT">近 6 年新制 (2021–2026)</option>
+        <option value="OLDER">早期試題 (2012–2020)</option>
+      `;
+      const years = [...new Set(DATASET.cards.map(c => c.year).filter(Boolean))].sort((a, b) => b - a);
+      years.forEach(yr => {
+        const cnt = DATASET.cards.filter(c => c.year === yr).length;
+        const opt = document.createElement("option");
+        opt.value = String(yr);
+        opt.textContent = `${yr} 年（${cnt} 題）`;
+        yearSelect.appendChild(opt);
+      });
+      yearSelect.value = state.yearFilter;
+    }
+
+    async function loadTopicCards(topicCode) {
+      const topics = DATASET.topics || [];
+      const toLoad = topicCode === "ALL" ? topics : topics.filter(t => t.code === topicCode);
+      const loaded = [];
+      for (const t of toLoad) {
+        if (!TOPIC_CACHE[t.code]) {
+          const resp = await fetch(`${t.file}?v=${Date.now()}`);
+          if (!resp.ok) throw new Error(`無法載入 ${t.file}`);
+          const json = await resp.json();
+          TOPIC_CACHE[t.code] = json.cards || [];
+        }
+        loaded.push(...TOPIC_CACHE[t.code]);
+      }
+      DATASET.cards = loaded;
+      const years = loaded.map(c => c.year).filter(Boolean);
+      const yrRange = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : "";
+      document.getElementById("header-badge").textContent = yrRange ? `${yrRange}・${loaded.length}題` : `${loaded.length}題`;
+      populateYearDropdown();
+      rebuildDeck();
+    }
+
+    function rebuildDeck(preserveCardId = null) {
+      const q = state.searchQuery.trim().toLowerCase();
+      let filtered = DATASET.cards.filter(c => {
+        if (state.topicFilter !== "ALL" && getCardTopicCode(c) !== state.topicFilter) return false;
+        if (state.yearFilter === "RECENT" && c.year < 2021) return false;
+        if (state.yearFilter === "OLDER" && c.year > 2020) return false;
+        if (!["ALL", "RECENT", "OLDER"].includes(state.yearFilter) && String(c.year) !== state.yearFilter) return false;
+
+        if (state.modeFilter === "WRONG" && state.progress[c.id] !== "wrong") return false;
+        if (state.modeFilter === "HARD" && (c.correct_rate_num === null || c.correct_rate_num >= 55)) return false;
+        if (state.modeFilter === "WITH_IMG" && !(c.fig_file || c.fig_key)) return false;
+
+        if (q) {
+          const hay = [
+            c.id, String(c.year), c.subtopic_code, c.subtopic_name,
+            c.stem, c.statements.join(" "), Object.values(c.options).join(" "),
+            c.ans_summary, c.pitfall
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      let ids = filtered.map(c => c.id);
+      if (state.shuffled) {
+        for (let i = ids.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [ids[i], ids[j]] = [ids[j], ids[i]];
+        }
+      }
+
+      state.deck = ids;
+      if (preserveCardId && ids.includes(preserveCardId)) {
+        state.currentIndex = ids.indexOf(preserveCardId);
+      } else {
+        state.currentIndex = 0;
+      }
+      state.isFlipped = false;
+      state.selectedOption = null;
+      state.clueExpanded = false;
+      renderAll();
+    }
+
+    function getCurrentCard() {
+      if (!state.deck.length) return null;
+      const idx = Math.max(0, Math.min(state.currentIndex, state.deck.length - 1));
+      state.currentIndex = idx;
+      const id = state.deck[idx];
+      return DATASET.cards.find(c => c.id === id) || null;
+    }
+
+    function updateStats() {
+      const total = DATASET.cards.length;
+      let mastered = 0;
+      let wrong = 0;
+      DATASET.cards.forEach(c => {
+        if (state.progress[c.id] === "mastered") mastered++;
+        else if (state.progress[c.id] === "wrong") wrong++;
+      });
+      const unseen = total - mastered - wrong;
+      const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+
+      document.getElementById("stat-mastered").textContent = mastered;
+      document.getElementById("stat-wrong").textContent = wrong;
+      document.getElementById("stat-unseen").textContent = unseen;
+      document.getElementById("pill-wrong-count").textContent = wrong;
+      document.getElementById("bar-mastered").style.width = `${(mastered / total) * 100}%`;
+      document.getElementById("bar-wrong").style.width = `${(wrong / total) * 100}%`;
+      document.getElementById("stat-pct").textContent = `${pct}%`;
+    }
+
+    function updateModePills() {
+      document.querySelectorAll(".mode-pill").forEach(btn => {
+        const active = btn.dataset.mode === state.modeFilter;
+        btn.className = active
+          ? "mode-pill px-3 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap bg-[#2E423C] text-[#F5F3EC] shadow-xs"
+          : "mode-pill px-3 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap bg-[#EFECE3] text-[#4E5B56] hover:bg-[#E4E0D4]";
+      });
+
+      const shufBtn = document.getElementById("btn-shuffle");
+      const shufLbl = document.getElementById("shuffle-label");
+      if (state.shuffled) {
+        shufBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-[#E8F2EE] text-[#285A4B] border-[#B6D4C8]";
+        shufLbl.textContent = "已隨機洗牌";
+      } else {
+        shufBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition bg-[#FCFBF7] text-[#4E5B56] border-[#D5D1C5] hover:bg-[#F3F0E6]";
+        shufLbl.textContent = "順序排列";
+      }
+    }
+
+    function renderCard() {
+      const emptyEl = document.getElementById("empty-state");
+      const stageEl = document.getElementById("card-stage");
+      const card = getCurrentCard();
+
+      if (!card) {
+        emptyEl.classList.remove("hidden");
+        stageEl.classList.add("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+      stageEl.classList.remove("hidden");
+
+      const flashcardEl = document.getElementById("flashcard");
+      flashcardEl.classList.remove("card-enter");
+      void flashcardEl.offsetWidth;
+      flashcardEl.classList.add("card-enter");
+
+      // Counters
+      document.getElementById("card-pos").textContent = state.currentIndex + 1;
+      document.getElementById("card-total").textContent = state.deck.length;
+
+      const sideBadge = document.getElementById("card-side-badge");
+      const flipBtnText = document.getElementById("flip-btn-text");
+      if (state.isFlipped) {
+        sideBadge.textContent = "背面・答案與詳解";
+        sideBadge.className = "px-2 py-0.5 rounded-md font-semibold bg-emerald-100 text-emerald-800";
+        flipBtnText.textContent = "翻回題目面";
+      } else {
+        sideBadge.textContent = "正面・試題";
+        sideBadge.className = "px-2 py-0.5 rounded-md font-semibold bg-slate-200 text-slate-700";
+        flipBtnText.textContent = "翻面看詳解";
+      }
+
+      // Header Meta
+      document.getElementById("meta-year-q").textContent = `${card.year} 卷一 甲部 題 ${card.qnum}`;
+      document.getElementById("meta-topic").textContent = getTopicLabel(getCardTopicCode(card));
+
+      const rateEl = document.getElementById("meta-rate");
+      const isHard = card.correct_rate_num !== null && card.correct_rate_num < 55;
+      if (isHard) {
+        rateEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold";
+        rateEl.innerHTML = `<i data-lucide="flame" class="w-3.5 h-3.5"></i> 答對率 ${escapeHtml(card.correct_rate)} (伏題)`;
+      } else {
+        rateEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium";
+        rateEl.textContent = `官方答對率 ${card.correct_rate}`;
+      }
+
+      const statusEl = document.getElementById("meta-status-badge");
+      const st = state.progress[card.id];
+      if (st === "mastered") {
+        statusEl.innerHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> 已掌握</span>`;
+      } else if (st === "wrong") {
+        statusEl.innerHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-semibold"><i data-lucide="bookmark" class="w-3.5 h-3.5"></i> 錯題重溫</span>`;
+      } else {
+        statusEl.innerHTML = `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-medium">未作答</span>`;
+      }
+
+      // Show Front or Back
+      const frontEl = document.getElementById("face-front");
+      const backEl = document.getElementById("face-back");
+      if (state.isFlipped) {
+        frontEl.classList.add("hidden");
+        backEl.classList.remove("hidden");
+        renderBack(card);
+      } else {
+        backEl.classList.add("hidden");
+        frontEl.classList.remove("hidden");
+        renderFront(card);
+      }
+
+      // Prev / Next disabled states
+      document.getElementById("btn-prev").disabled = state.currentIndex <= 0;
+      document.getElementById("btn-next").disabled = state.currentIndex >= state.deck.length - 1;
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderFront(card) {
+      // Figure Box
+      const figBox = document.getElementById("front-figure-box");
+      const figFile = card.fig_file || card.fig_key;
+      if (figFile) {
+        const imgSrc = `images/${figFile}`;
+        figBox.classList.remove("hidden");
+        figBox.innerHTML = `
+          <div class="rounded-xl border border-[#E2DFD4] bg-[#F5F3EB] p-2.5 flex flex-col items-center gap-1.5">
+            <button type="button" id="btn-zoom-fig" class="group relative block max-w-full overflow-hidden rounded-lg bg-[#FDFCF8] border border-[#E2DFD4] cursor-zoom-in">
+              <img src="${imgSrc}" alt="${card.year} 題 ${card.qnum} 原卷附圖" class="max-h-72 max-w-full h-auto mx-auto object-contain mix-blend-multiply" />
+              <span class="absolute bottom-2 right-2 px-2 py-1 rounded-md bg-slate-900/75 text-white text-[11px] font-medium opacity-90 group-hover:opacity-100 flex items-center gap-1">
+                <i data-lucide="zoom-in" class="w-3 h-3"></i> 點擊放大原圖
+              </span>
+            </button>
+          </div>
+        `;
+        document.getElementById("btn-zoom-fig").addEventListener("click", () => {
+          openLightbox(imgSrc, `${card.year} 年 HKDSE 地理 卷一 甲部 題 ${card.qnum} 原卷附圖`);
+        });
+      } else if (card.needs_fig) {
+        figBox.classList.remove("hidden");
+        figBox.innerHTML = `
+          <div class="rounded-xl border border-sky-200 bg-sky-50/70 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 text-xs font-semibold text-sky-900">
+                <i data-lucide="image" class="w-4 h-4 text-sky-600"></i>
+                <span>本題附有原卷圖片（可對照 ${card.year} 年實體試卷／PDF）</span>
+              </div>
+              ${card.clue ? `<button type="button" id="btn-toggle-clue" class="text-xs font-semibold text-sky-700 hover:text-sky-900 underline underline-offset-2">${state.clueExpanded ? "隱藏原圖線索" : "展開原圖線索提示"}</button>` : ""}
+            </div>
+            ${card.clue && state.clueExpanded ? `<p class="text-xs sm:text-sm text-sky-950 bg-white/80 rounded-lg p-2.5 border border-sky-200/80 leading-relaxed">${escapeHtml(card.clue)}</p>` : ""}
+          </div>
+        `;
+        const toggleBtn = document.getElementById("btn-toggle-clue");
+        if (toggleBtn) {
+          toggleBtn.addEventListener("click", () => {
+            state.clueExpanded = !state.clueExpanded;
+            renderFront(card);
+            if (window.lucide) lucide.createIcons();
+          });
+        }
+      } else {
+        figBox.classList.add("hidden");
+        figBox.innerHTML = "";
+      }
+
+      // Stem
+      document.getElementById("front-stem").textContent = card.stem;
+
+      // Table
+      const tblWrap = document.getElementById("front-table-wrap");
+      const tblEl = document.getElementById("front-table");
+      if (card.table && card.table.headers && card.table.rows) {
+        tblWrap.classList.remove("hidden");
+        let thead = "<thead><tr>" + card.table.headers.map(h => `<th>${escapeHtml(h)}</th>`).join("") + "</tr></thead>";
+        let tbody = "<tbody>" + card.table.rows.map(row =>
+          "<tr>" + row.map((cell, ci) => `<td class="${ci === 0 ? "font-semibold text-slate-700" : ""}">${escapeHtml(cell)}</td>`).join("") + "</tr>"
+        ).join("") + "</tbody>";
+        tblEl.innerHTML = thead + tbody;
+      } else {
+        tblWrap.classList.add("hidden");
+        tblEl.innerHTML = "";
+      }
+
+      // Statements (1)(2)(3)
+      const stmtEl = document.getElementById("front-statements");
+      if (card.statements && card.statements.length) {
+        stmtEl.classList.remove("hidden");
+        stmtEl.innerHTML = card.statements.map(s => `<li class="leading-relaxed">${escapeHtml(s)}</li>`).join("");
+      } else {
+        stmtEl.classList.add("hidden");
+        stmtEl.innerHTML = "";
+      }
+
+      // Options A-D
+      const optBox = document.getElementById("front-options");
+      optBox.innerHTML = "";
+      ["A", "B", "C", "D"].forEach(letter => {
+        const text = card.options[letter] || "";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.opt = letter;
+
+        let cls = "w-full text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 ";
+        let badgeCls = "w-8 h-8 rounded-lg text-sm font-bold flex items-center justify-center shrink-0 ";
+
+        if (state.selectedOption === null) {
+          cls += "bg-[#FBF9F4] border-[#DFDCD1] hover:border-[#488B78] hover:bg-[#EFF6F3] text-[#262E2B]";
+          badgeCls += "bg-[#ECE9DF] text-[#3B4A45]";
+        } else if (letter === card.answer) {
+          cls += "bg-[#EBF5EF] border-[#3A8463] text-[#1D4635] font-semibold";
+          badgeCls += "bg-[#357A5B] text-[#FAF9F5]";
+        } else if (letter === state.selectedOption && letter !== card.answer) {
+          cls += "bg-[#FAF0EE] border-[#C55A4E] text-[#6E2A23]";
+          badgeCls += "bg-[#B84A3E] text-[#FAF9F5]";
+        } else {
+          cls += "bg-slate-50 border-slate-200 text-slate-400";
+          badgeCls += "bg-slate-200 text-slate-500";
+        }
+
+        btn.className = cls;
+        btn.innerHTML = `<span class="${badgeCls}">${letter}</span><span class="text-base sm:text-lg leading-snug pt-0.5">${escapeHtml(text)}</span>`;
+        btn.addEventListener("click", () => handleSelectOption(card, letter));
+        optBox.appendChild(btn);
+      });
+
+      // Immediate Feedback Banner
+      const fbEl = document.getElementById("front-feedback");
+      if (state.selectedOption !== null) {
+        const isRight = state.selectedOption === card.answer;
+        fbEl.classList.remove("hidden");
+        const iconEl = document.getElementById("front-feedback-icon");
+        const titleEl = document.getElementById("front-feedback-title");
+        const subEl = document.getElementById("front-feedback-sub");
+        if (isRight) {
+          fbEl.className = "rounded-xl p-3.5 border border-emerald-200 bg-emerald-50 text-emerald-900 flex items-center justify-between gap-3 flex-wrap";
+          iconEl.className = "w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0";
+          iconEl.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i>`;
+          titleEl.textContent = `答對了！正確答案是 ${card.answer}`;
+          subEl.textContent = "已自動標記為「已掌握」，按右方按鈕查看完整解題要點。";
+        } else {
+          fbEl.className = "rounded-xl p-3.5 border border-rose-200 bg-rose-50 text-rose-900 flex items-center justify-between gap-3 flex-wrap";
+          iconEl.className = "w-7 h-7 rounded-full bg-rose-600 text-white flex items-center justify-center shrink-0";
+          iconEl.innerHTML = `<i data-lucide="x" class="w-4 h-4"></i>`;
+          titleEl.textContent = `你選了 ${state.selectedOption}，正確答案是 ${card.answer}`;
+          subEl.textContent = "已自動加入「錯題重溫」，建議立即翻面查看易錯陷阱！";
+        }
+      } else {
+        fbEl.classList.add("hidden");
+      }
+    }
+
+    function renderBack(card) {
+      document.getElementById("back-ans-letter").textContent = card.answer;
+      document.getElementById("back-rate-pill").textContent = `官方答對率 ${card.correct_rate}`;
+      document.getElementById("back-ans-summary").textContent = card.ans_summary;
+
+      const clueBox = document.getElementById("back-clue-box");
+      if (card.clue) {
+        clueBox.classList.remove("hidden");
+        document.getElementById("back-clue-text").textContent = card.clue;
+      } else {
+        clueBox.classList.add("hidden");
+      }
+
+      const optList = document.getElementById("back-options-list");
+      const optBox = document.getElementById("back-options-box");
+      if (card.options_exp && card.options_exp.length) {
+        optBox.classList.remove("hidden");
+        optList.innerHTML = card.options_exp.map(line =>
+          `<li class="flex items-start gap-2"><span class="w-2 h-2 rounded-full bg-[#488B78] mt-2.5 shrink-0"></span><span>${escapeHtml(line)}</span></li>`
+        ).join("");
+      } else {
+        optBox.classList.add("hidden");
+      }
+
+      const pitBox = document.getElementById("back-pitfall-box");
+      if (card.pitfall) {
+        pitBox.classList.remove("hidden");
+        document.getElementById("back-pitfall-text").textContent = card.pitfall;
+      } else {
+        pitBox.classList.add("hidden");
+      }
+
+      const st = state.progress[card.id];
+      const btnWrong = document.getElementById("btn-mark-wrong");
+      const btnMastered = document.getElementById("btn-mark-mastered");
+
+      btnWrong.className = st === "wrong"
+        ? "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-rose-600 text-white border-rose-600"
+        : "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-white text-rose-700 border-rose-200 hover:bg-rose-50";
+
+      btnMastered.className = st === "mastered"
+        ? "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-emerald-600 text-white border-emerald-600"
+        : "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50";
+    }
+
+    function handleSelectOption(card, letter) {
+      if (state.selectedOption !== null) return;
+      state.selectedOption = letter;
+      if (letter === card.answer) {
+        state.progress[card.id] = "mastered";
+      } else {
+        state.progress[card.id] = "wrong";
+      }
+      saveProgress();
+      updateStats();
+      renderCard();
+    }
+
+    function setCardStatus(status) {
+      const card = getCurrentCard();
+      if (!card) return;
+      state.progress[card.id] = status;
+      saveProgress();
+      updateStats();
+      showToast(status === "mastered" ? `已標記 ${card.year} 題 ${card.qnum} 為已掌握` : `已將 ${card.year} 題 ${card.qnum} 加入錯題重溫`);
+      if (state.modeFilter === "WRONG" && status === "mastered") {
+        rebuildDeck();
+      } else {
+        renderCard();
+      }
+    }
+
+    function goCard(delta) {
+      if (!state.deck.length) return;
+      const next = state.currentIndex + delta;
+      if (next < 0 || next >= state.deck.length) return;
+      state.currentIndex = next;
+      state.isFlipped = false;
+      state.selectedOption = null;
+      state.clueExpanded = false;
+      renderCard();
+    }
+
+    function toggleFlip() {
+      if (!state.deck.length) return;
+      state.isFlipped = !state.isFlipped;
+      renderCard();
+    }
+
+    function openLightbox(src, caption) {
+      document.getElementById("lightbox-img").src = src;
+      document.getElementById("lightbox-caption").textContent = caption;
+      document.getElementById("modal-lightbox").classList.remove("hidden");
+    }
+
+    function closeLightbox() {
+      document.getElementById("modal-lightbox").classList.add("hidden");
+    }
+
+    function openCatalog() {
+      const grid = document.getElementById("catalog-grid");
+      grid.innerHTML = "";
+      DATASET.cards.forEach(c => {
+        const st = state.progress[c.id];
+        let cls = "p-2.5 rounded-xl border text-left transition flex flex-col gap-1 ";
+        if (st === "mastered") cls += "bg-emerald-50 border-emerald-300 hover:bg-emerald-100";
+        else if (st === "wrong") cls += "bg-rose-50 border-rose-300 hover:bg-rose-100";
+        else cls += "bg-slate-50 border-slate-200 hover:bg-slate-100";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = cls;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-bold text-slate-900">${c.year} 題 ${c.qnum}</span>
+            <span class="flex items-center gap-1 text-[10px] font-semibold text-slate-500">
+              ${(c.fig_file || c.fig_key) ? `<i data-lucide="image" class="w-3 h-3 text-[#3A7D6C]"></i>` : ""}
+              ${c.correct_rate}
+            </span>
+          </div>
+          <span class="text-[11px] text-slate-600 truncate">${escapeHtml(c.stem.replace(/\n/g, " "))}</span>
+        `;
+        btn.addEventListener("click", () => {
+          state.topicFilter = getCardTopicCode(c);
+          state.yearFilter = "ALL";
+          state.modeFilter = "ALL";
+          state.searchQuery = "";
+          document.getElementById("select-topic").value = state.topicFilter;
+          document.getElementById("select-year").value = "ALL";
+          document.getElementById("input-search").value = "";
+          closeCatalog();
+          rebuildDeck(c.id);
+        });
+        grid.appendChild(btn);
+      });
+      document.getElementById("modal-catalog").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeCatalog() {
+      document.getElementById("modal-catalog").classList.add("hidden");
+    }
+
+    function renderAll() {
+      updateStats();
+      updateModePills();
+      updateFilterSummary();
+      renderCard();
+    }
+
+    // Event Listeners
+    document.getElementById("filter-header-bar").addEventListener("click", () => {
+      setFilterCollapsed(!state.filterCollapsed);
+    });
+    document.getElementById("btn-done-collapse").addEventListener("click", () => {
+      setFilterCollapsed(true);
+    });
+    document.getElementById("select-topic").addEventListener("change", async e => {
+      state.topicFilter = e.target.value;
+      state.yearFilter = "ALL";
+      try {
+        await loadTopicCards(state.topicFilter);
+      } catch (err) {
+        showToast("載入課題失敗，請重新整理頁面");
+      }
+    });
+    document.getElementById("select-year").addEventListener("change", e => {
+      state.yearFilter = e.target.value;
+      rebuildDeck();
+    });
+    document.getElementById("input-search").addEventListener("input", e => {
+      state.searchQuery = e.target.value;
+      rebuildDeck();
+    });
+    document.querySelectorAll(".mode-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.modeFilter = btn.dataset.mode;
+        rebuildDeck();
+      });
+    });
+    document.getElementById("btn-shuffle").addEventListener("click", () => {
+      state.shuffled = !state.shuffled;
+      rebuildDeck();
+      showToast(state.shuffled ? "已隨機洗牌題目順序" : "已恢復按年份順序排列");
+    });
+    document.getElementById("btn-clear-filters").addEventListener("click", () => {
+      const topicEl = document.getElementById("select-topic");
+      state.topicFilter = topicEl.options.length ? topicEl.options[0].value : "C1";
+      state.yearFilter = "ALL";
+      state.modeFilter = "ALL";
+      state.searchQuery = "";
+      topicEl.value = state.topicFilter;
+      document.getElementById("select-year").value = "ALL";
+      document.getElementById("input-search").value = "";
+      rebuildDeck();
+    });
+
+    document.getElementById("btn-prev").addEventListener("click", () => goCard(-1));
+    document.getElementById("btn-next").addEventListener("click", () => goCard(1));
+    document.getElementById("btn-flip").addEventListener("click", toggleFlip);
+    document.getElementById("btn-flip-from-feedback").addEventListener("click", () => {
+      state.isFlipped = true;
+      renderCard();
+    });
+    document.getElementById("btn-mark-wrong").addEventListener("click", () => setCardStatus("wrong"));
+    document.getElementById("btn-mark-mastered").addEventListener("click", () => setCardStatus("mastered"));
+
+    // Modals
+    document.getElementById("btn-lightbox-close").addEventListener("click", closeLightbox);
+    document.getElementById("modal-lightbox").addEventListener("click", e => {
+      if (e.target.id === "modal-lightbox") closeLightbox();
+    });
+
+    document.getElementById("btn-catalog").addEventListener("click", openCatalog);
+    document.getElementById("btn-catalog-close").addEventListener("click", closeCatalog);
+    document.getElementById("modal-catalog").addEventListener("click", e => {
+      if (e.target.id === "modal-catalog") closeCatalog();
+    });
+
+    document.getElementById("btn-reset-open").addEventListener("click", () => {
+      document.getElementById("modal-reset").classList.remove("hidden");
+    });
+    document.getElementById("btn-reset-cancel").addEventListener("click", () => {
+      document.getElementById("modal-reset").classList.add("hidden");
+    });
+    document.getElementById("btn-reset-confirm").addEventListener("click", () => {
+      state.progress = {};
+      saveProgress();
+      document.getElementById("modal-reset").classList.add("hidden");
+      showToast("已重設所有溫習進度");
+      rebuildDeck();
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", e => {
+      if (document.activeElement && ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (e.key === "Escape") {
+        closeLightbox();
+        closeCatalog();
+        document.getElementById("modal-reset").classList.add("hidden");
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goCard(-1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        goCard(1);
+      } else if (e.key === " ") {
+        e.preventDefault();
+        toggleFlip();
+      } else if (!state.isFlipped && ["a", "b", "c", "d", "A", "B", "C", "D"].includes(e.key)) {
+        const card = getCurrentCard();
+        if (card) handleSelectOption(card, e.key.toUpperCase());
+      }
+    });
+
+    // Touch swipe support on flashcard
+    let touchStartX = 0;
+    const cardEl = document.getElementById("flashcard");
+    cardEl.addEventListener("touchstart", e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    cardEl.addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(dx) > 65) {
+        if (dx < 0) goCard(1);
+        else goCard(-1);
+      }
+    }, { passive: true });
+
+    // Init (loads data/topics.json from GitHub Pages)
+    async function initApp() {
+      loadProgress();
+      try {
+        const resp = await fetch(`data/topics.json?v=${Date.now()}`);
+        if (!resp.ok) throw new Error("無法讀取 data/topics.json");
+        const manifest = await resp.json();
+        DATASET.topics = manifest.topics || [];
+        populateTopicDropdown();
+        await loadTopicCards(state.topicFilter);
+      } catch (err) {
+        document.getElementById("header-badge").textContent = "需透過網址開啟";
+        document.getElementById("empty-state").classList.remove("hidden");
+        document.getElementById("card-stage").classList.add("hidden");
+        document.querySelector("#empty-state h2").textContent = "請透過 GitHub Pages 網址開啟本網頁";
+        document.querySelector("#empty-state p").textContent = "瀏覽器安全限制會阻擋直接雙擊本地檔案讀取 data/*.json；上傳至 GitHub Pages 後即可正常載入全部題庫。";
+      }
+    }
+    initApp();
+  </script>
+</body>
+</html>
