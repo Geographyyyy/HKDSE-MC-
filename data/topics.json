@@ -10,7 +10,7 @@
       "code": "C2",
       "name": "C2 管理河流和海岸環境",
       "file": "data/c2.json",
-      "count": 50
+      "count": 47
     },
     {
       "code": "C3",
@@ -22,7 +22,7 @@
       "code": "C4",
       "name": "C4 建設一個可持續發展的城市",
       "file": "data/c4.json",
-      "count": 49
+      "count": 45
     },
     {
       "code": "C5",
@@ -40,8 +40,8 @@
       "code": "C7",
       "name": "C7 氣候變化",
       "file": "data/c7.json",
-      "count": 49
+      "count": 34
     }
   ],
-  "total_cards": 339
+  "total_cards": 317
 }
